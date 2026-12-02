@@ -211,72 +211,7 @@ Before training the models, we needed to prepare the data because the clinical m
 
 We used one-hot encoding for categorical measurements such as chest pain type, resting electrocardiogram results, and thallium scan results, meaning each category became its own indicator column. We encoded the slope of the ST segment as an ordered category and used binary indicator columns for sex, fasting blood sugar, and exercise-induced chest pain. These preprocessing steps were combined with each model in a pipeline so that the transformations could be fitted within the training folds during cross-validation.
 
-```{python}
-#| output: false
 
-#Loading the library
-
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.preprocessing import OrdinalEncoder
-from sklearn.pipeline import make_pipeline
-
-
-```
-
-
-```{python}
-#| output: false
-
-#Building the transformers
-numeric_transformer_cont = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
-numeric_transformer_discrete = make_pipeline(SimpleImputer(strategy="most_frequent"), StandardScaler())
-categorical_transformer = make_pipeline(SimpleImputer(strategy="most_frequent"),OneHotEncoder(handle_unknown="ignore"))
-binary_transformer = OneHotEncoder(drop="if_binary", dtype=int)
-
-slope_level = [ 1,2,3]
-ordinal_transformer =OrdinalEncoder(categories = [slope_level])
-
-
-#Separating the features
-numeric_features_cont = ["age", "trestbps", "chol", "thalach", "oldpeak"]
-numeric_features_discrete =["ca"]
-categorical_features = ["cp", "restecg", "thal"]
-binary_features = ["sex","fbs","exang"]
-ordinal_features = ["slope"]
-```
-
-
-```{python}
-#| output: false
-
-from sklearn.compose import make_column_transformer
-
-preprocessor = make_column_transformer(
-    (numeric_transformer_cont, numeric_features_cont),
-    (numeric_transformer_discrete, numeric_features_discrete),
-    (categorical_transformer, categorical_features),
-    (ordinal_transformer, ordinal_features),
-    (binary_transformer, binary_features)
-)
-```
-
-
-```{python}
-#| output: false
-
-trans_df = preprocessor.fit_transform(X_train)
-
-transformed_df = pd.DataFrame(
-trans_df,
-columns=preprocessor.get_feature_names_out(),
-index=X_train.index,
-)
-n_new_cols = transformed_df.shape[1] - X_train.shape[1]
-
-transformed_df
-```
 
 ### Model selection
  
@@ -293,64 +228,6 @@ We used accuracy and recall to evaluate the models. Accuracy measures the propor
 
 However, accuracy alone does not tell us how well the model identifies patients who actually have heart disease. For this reason, we also looked at recall, which measures the proportion of patients with heart disease that the model correctly identifies. We considered recall important because missing a patient with heart disease could have more serious consequences than incorrectly identifying someone as having the disease.
 
-```{python}
-#| output: false
-
-#Building model using dummy classifier
-from sklearn.dummy import DummyClassifier
-from sklearn.model_selection import cross_validate
-
-#Since class proprtions is balanced, we choose accuracy as our classification metrics
-classification_metrics = ["accuracy","recall"]
-# The dummy model
-dc = DummyClassifier()
-# The mean and std of the cross validated scores for all metrics as a dataframe
-cross_val_results = {}
-cross_val_results['dummy'] = pd.DataFrame(cross_validate(dc, X_train, y_train,
-    scoring= classification_metrics,cv=5,
-    return_train_score=True,)).agg(['mean', 'std']).round(3).T
-
-# Show the train and validation scores
-cross_val_results['dummy']
-```
-
-
-```{python}
-#| output: false
-
-#Building model using Logistic regression
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-
-# The logreg model pipeline
-logreg = make_pipeline(preprocessor, LogisticRegression(max_iter=1000, random_state = 123))
-
-# The mean and std of the cross validated scores for all metrics as a dataframe
-cross_val_results['logreg'] = pd.DataFrame(cross_validate(logreg, X_train, y_train, scoring=classification_metrics, return_train_score = True)).agg(['mean', 'std']).round(3).T
-
-# Show the train and validation scores
-cross_val_results['logreg'] 
-```
-
-```{python}
-#| output: false
-
-
-#Building model using SVC
-from sklearn.svm import SVC
-
-
-# The svc model pipeline
-svc = make_pipeline(preprocessor, SVC())
-
-# The mean and std of the cross validated scores for all metrics as a dataframe
-cross_val_results['svc'] = pd.DataFrame(cross_validate(svc, X_train, y_train, scoring=classification_metrics, return_train_score =True)).agg(['mean', 'std']).round(3).T
-
-# Show the train and validation scores
-cross_val_results['svc'] 
-
-```
-
 
 ## Results
  
@@ -360,43 +237,19 @@ The dummy classifier had an average validation accuracy of 0.541 and a recall of
 
 
 ```{python}
-
-#Combining the cross validation results of three models
-pd.concat(
-    {
-        "Dummy Classifier":cross_val_results["dummy"],
-        "Logistic Regression": cross_val_results["logreg"],
-        "SVC": cross_val_results["svc"]
-    },
-    axis=1
-)
+import pandas as pd
+pd.read_csv("../results/cv_scores.csv", index_col="score")
 ```
 
 Table 2: Mean cross-validation accuracy and recall scores for the three classification models, including their standard deviations. Rows labelled “test” refer to the validation folds in cross-validation, not the held-out test set.
 
 We selected logistic regression for the final test evaluation because it had the highest cross-validation accuracy and recall of the three models. Its validation performance was also closer to its training performance than SVC's, giving us less reason to be concerned about overfitting. Another advantage is that logistic regression is relatively straightforward to interpret.
 
-
 ```{python}
-#| output: false
-
-#Choosing the best model
-best_model = logreg
-
-#training the best model
-best_model.fit(X_train,y_train)
-
+pd.read_csv("../results/test_scores.csv")
 ```
 
-
-```{python}
-from sklearn.metrics import accuracy_score, recall_score
-
-y_pred = best_model.predict(X_test)
-
-print(f"Test accuracy: {accuracy_score(y_test, y_pred):.3f}")
-print(f"Test recall: {recall_score(y_test, y_pred):.3f}")
-```
+Table 3: Accuracy and recall of logistic regression on the test set.
 
 We then trained logistic regression on the full training set and evaluated it using the test set. The model achieved an accuracy of 90.2%, meaning it correctly classified approximately nine out of ten patients. Its recall was 82.1%, meaning it correctly identified about eight out of ten patients who had heart disease.
 
