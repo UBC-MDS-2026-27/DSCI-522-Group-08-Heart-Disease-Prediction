@@ -246,7 +246,7 @@ Table 2: Mean cross-validation accuracy and recall scores for the three classifi
 We selected logistic regression for the final test evaluation because it had the highest cross-validation accuracy and recall of the three models. Its validation performance was also closer to its training performance than SVC's, giving us less reason to be concerned about overfitting. Another advantage is that logistic regression is relatively straightforward to interpret.
 
 ```{python}
-pd.read_csv("../results/test_scores.csv")
+pd.read_csv("../results/test_scores.csv", index_col="metric")
 ```
 
 Table 3: Accuracy and recall of logistic regression on the test set.
