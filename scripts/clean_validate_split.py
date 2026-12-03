@@ -81,5 +81,24 @@ def main(input_path, output_path, seed):
 
     print("Check 7 passed: No anomalous numerical values.")
 
+    # Check 8: Correct categorical levels
+    valid_categories = {
+        "sex": [0, 1],
+        "cp": [1, 2, 3, 4],
+        "fbs": [0, 1],
+        "restecg": [0, 1, 2],
+        "exang": [0, 1],
+        "slope": [1, 2, 3],
+        "ca": [0, 1, 2, 3],
+        "thal": [3, 6, 7],
+        "num": [0, 1, 2, 3, 4]
+    }
+
+    for col, levels in valid_categories.items():
+        if not df[col].dropna().isin(levels).all():
+            raise ValueError(f"Invalid categories found in {col}.")
+
+    print("Check 8 passed: Correct categorical levels.")
+
 if __name__ == "__main__":
     main()
