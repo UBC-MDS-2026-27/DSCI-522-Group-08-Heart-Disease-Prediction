@@ -7,8 +7,7 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 import csv
 
-cols = [
-    "age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal", "num"]
+cols = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal", "num"]
 
 @click.command()
 @click.option("--input-path", required=True, help="Path to the raw dataset.")
@@ -22,9 +21,10 @@ def main(input_path, output_path, seed):
             if row and len(row) != len(cols):
                 raise ValueError("Incorrect number of columns.")
     df = pd.read_csv(input_path, header=None, names=cols, na_values="?", skip_blank_lines=False)
+
     print("Check 1 passed: Correct data file format.")
 
-        # Validation rules for Checks 2–8
+    # Validation rules for Checks 2–8
     missing_limits = {col: 0 for col in cols}
     missing_limits["ca"] = 4
     missing_limits["thal"] = 2
@@ -50,6 +50,7 @@ def main(input_path, output_path, seed):
     }
 
     # Define column validation rules
+
     columns = {}
 
     for col in cols:
@@ -70,6 +71,12 @@ def main(input_path, output_path, seed):
         if col in valid_categories:
             checks.append(
                 pa.Check.isin(valid_categories[col])
+            )
+            checks.append(
+                pa.Check(
+                    lambda series: series.nunique() > 1,
+                    error="Only one category found."
+                )
             )
 
         columns[col] = pa.Column(
@@ -102,11 +109,20 @@ def main(input_path, output_path, seed):
     print("Check 8 passed: Correct categorical levels.")
 
     # Check 9: Expected target distribution
-    target = (df["num"] > 0).astype(int)
-    proportions = target.value_counts(normalize=True)
+    target_schema = pa.DataFrameSchema(
+        checks=pa.Check(
+            lambda data: (
+                (data["num"] > 0)
+                .value_counts(normalize=True)
+                .reindex([False, True], fill_value=0)
+                .between(0.3, 0.7)
+                .all()
+            ),
+            error="Unexpected target distribution."
+        )
+    )
 
-    if len(proportions) != 2 or not proportions.between(0.3, 0.7).all():
-        raise ValueError("Unexpected target distribution.")
+    target_schema.validate(df)
 
     print("Check 9 passed: Expected target distribution.")
 
