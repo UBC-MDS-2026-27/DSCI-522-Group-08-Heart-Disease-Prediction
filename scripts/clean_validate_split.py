@@ -100,5 +100,14 @@ def main(input_path, output_path, seed):
 
     print("Check 8 passed: Correct categorical levels.")
 
+    # Check 9: Expected target distribution
+    target = (df["num"] > 0).astype(int)
+    proportions = target.value_counts(normalize=True)
+
+    if len(proportions) != 2 or not proportions.between(0.3, 0.7).all():
+        raise ValueError("Unexpected target distribution.")
+
+    print("Check 9 passed: Expected target distribution.")
+
 if __name__ == "__main__":
     main()
