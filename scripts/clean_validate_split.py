@@ -66,5 +66,20 @@ def main(input_path, output_path, seed):
 
     print("Check 6 passed: Correct data types.")
 
+    # Check 7: No anomalous numerical values
+    valid_ranges = {
+        "age": (18, 120),
+        "trestbps": (50, 250),
+        "chol": (50, 700),
+        "thalach": (30, 250),
+        "oldpeak": (0, 10)
+    }
+
+    for col, (lower, upper) in valid_ranges.items():
+        if not df[col].between(lower, upper).all():
+            raise ValueError(f"Anomalous values found in {col}.")
+
+    print("Check 7 passed: No anomalous numerical values.")
+
 if __name__ == "__main__":
     main()
