@@ -1,0 +1,57 @@
+"""Clean, validate and split the Cleveland heart disease dataset."""
+
+import pandas as pd
+import pandera.pandas as pa
+import click
+from pathlib import Path
+from sklearn.model_selection import train_test_split
+import csv
+
+cols = [
+    "age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal", "num"]
+
+@click.command()
+@click.option("--input-path", required=True, help="Path to the raw dataset.")
+@click.option("--output-path", required=True, help="Folder to save the processed data.")
+@click.option("--seed", default=123, type=int, help="Random seed for splitting.")
+def main(input_path, output_path, seed):
+    # Check 1: Correct data file format
+    with open(input_path, newline="") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            if row and len(row) != len(cols):
+                raise ValueError("Incorrect number of columns.")
+    df = pd.read_csv(input_path, header=None, names=cols, na_values="?", skip_blank_lines=False)
+    print("Check 1 passed: Correct data file format.")
+
+    # Check 2: Correct column names
+    if list(df.columns) != cols:
+        raise ValueError("Incorrect column names.")
+
+    print("Check 2 passed: Correct column names.")
+
+    # Check 3: No empty observations
+    if df.isna().all(axis=1).any():
+        raise ValueError("Empty observations found.")
+
+    print("Check 3 passed: No empty observations.")
+
+    # Check 4: No duplicate observations
+    if df.duplicated().any():
+        raise ValueError("Duplicate observations found.")
+
+    print("Check 4 passed: No duplicate observations.")
+
+    # Check 5: Missing values within expected limits
+    missing_limits = {col: 0 for col in cols}
+    missing_limits["ca"] = 4
+    missing_limits["thal"] = 2
+
+    for col in cols:
+        if df[col].isna().sum() > missing_limits[col]:
+            raise ValueError(f"Too many missing values in {col}.")
+
+    print("Check 5 passed: Missing values within expected limits.")
+
+if __name__ == "__main__":
+    main()
