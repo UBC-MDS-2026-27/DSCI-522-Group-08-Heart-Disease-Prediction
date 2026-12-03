@@ -24,49 +24,11 @@ def main(input_path, output_path, seed):
     df = pd.read_csv(input_path, header=None, names=cols, na_values="?", skip_blank_lines=False)
     print("Check 1 passed: Correct data file format.")
 
-    # Check 2: Correct column names
-    if list(df.columns) != cols:
-        raise ValueError("Incorrect column names.")
-
-    print("Check 2 passed: Correct column names.")
-
-    # Check 3: No empty observations
-    if df.isna().all(axis=1).any():
-        raise ValueError("Empty observations found.")
-
-    print("Check 3 passed: No empty observations.")
-
-    # Check 4: No duplicate observations
-    if df.duplicated().any():
-        raise ValueError("Duplicate observations found.")
-
-    print("Check 4 passed: No duplicate observations.")
-
-    # Check 5: Missing values within expected limits
+        # Validation rules for Checks 2–8
     missing_limits = {col: 0 for col in cols}
     missing_limits["ca"] = 4
     missing_limits["thal"] = 2
 
-    for col in cols:
-        if df[col].isna().sum() > missing_limits[col]:
-            raise ValueError(f"Too many missing values in {col}.")
-
-    print("Check 5 passed: Missing values within expected limits.")
-
-    # Check 6: Correct data types
-    schema = pa.DataFrameSchema({
-        col: pa.Column(
-            int if col == "num" else float,
-            nullable=col in ["ca", "thal"]
-        )
-        for col in cols
-    })
-
-    schema.validate(df)
-
-    print("Check 6 passed: Correct data types.")
-
-    # Check 7: No anomalous numerical values
     valid_ranges = {
         "age": (18, 120),
         "trestbps": (50, 250),
@@ -75,13 +37,6 @@ def main(input_path, output_path, seed):
         "oldpeak": (0, 10)
     }
 
-    for col, (lower, upper) in valid_ranges.items():
-        if not df[col].between(lower, upper).all():
-            raise ValueError(f"Anomalous values found in {col}.")
-
-    print("Check 7 passed: No anomalous numerical values.")
-
-    # Check 8: Correct categorical levels
     valid_categories = {
         "sex": [0, 1],
         "cp": [1, 2, 3, 4],
@@ -94,10 +49,56 @@ def main(input_path, output_path, seed):
         "num": [0, 1, 2, 3, 4]
     }
 
-    for col, levels in valid_categories.items():
-        if not df[col].dropna().isin(levels).all():
-            raise ValueError(f"Invalid categories found in {col}.")
+    # Define column validation rules
+    columns = {}
 
+    for col in cols:
+        checks = [
+            pa.Check(
+                lambda series, limit=missing_limits[col]:
+                    series.isna().sum() <= limit,
+                ignore_na=False,
+                error="Too many missing values."
+            )
+        ]
+
+        if col in valid_ranges:
+            checks.append(
+                pa.Check.in_range(*valid_ranges[col])
+            )
+
+        if col in valid_categories:
+            checks.append(
+                pa.Check.isin(valid_categories[col])
+            )
+
+        columns[col] = pa.Column(
+            int if col == "num" else float,
+            nullable=col in ["ca", "thal"],
+            checks=checks
+        )
+
+    # Checks 2–8: Pandera validation schema
+    schema = pa.DataFrameSchema(
+        columns,
+        strict=True,
+        ordered=True,
+        unique=cols,
+        checks=pa.Check(
+            lambda data: ~data.isna().all(axis=1),
+            ignore_na=False,
+            error="Empty observations found."
+        )
+    )
+
+    schema.validate(df)
+
+    print("Check 2 passed: Correct column names.")
+    print("Check 3 passed: No empty observations.")
+    print("Check 4 passed: No duplicate observations.")
+    print("Check 5 passed: Missing values within expected limits.")
+    print("Check 6 passed: Correct data types.")
+    print("Check 7 passed: No anomalous numerical values.")
     print("Check 8 passed: Correct categorical levels.")
 
     # Check 9: Expected target distribution
