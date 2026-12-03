@@ -53,5 +53,18 @@ def main(input_path, output_path, seed):
 
     print("Check 5 passed: Missing values within expected limits.")
 
+    # Check 6: Correct data types
+    schema = pa.DataFrameSchema({
+        col: pa.Column(
+            int if col == "num" else float,
+            nullable=col in ["ca", "thal"]
+        )
+        for col in cols
+    })
+
+    schema.validate(df)
+
+    print("Check 6 passed: Correct data types.")
+
 if __name__ == "__main__":
     main()
