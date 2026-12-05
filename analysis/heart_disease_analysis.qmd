@@ -32,46 +32,6 @@ To answer this question, we use the Heart Disease data set (Janosi et al. 1989),
 We used the Cleveland data from the UCI Machine Learning Repository. Since the dataset does not include column names, we added them based on the documentation provided by UCI, and missing values (recorded as question marks) were read in as missing. The original dataset records heart disease diagnoses using values from 0 to 4. Since our goal is to predict whether a patient has heart disease rather than how severe it is, we created a binary target variable. Patients with a value of 0 were classified as not having heart disease, while values from 1 to 4 were grouped together to indicate its presence. We downloaded the dataset directly from its original source using Python, saved an unmodified copy in `data/raw/`, and stored the cleaned data in `data/processed/`.
 
 
-```{python}
-#| output: false
-
-import pandas as pd
-import altair as alt
-
-import requests
-import zipfile
-import io
-from pathlib import Path
-
-# Download the Cleveland heart disease dataset from UCI
-url = "https://archive.ics.uci.edu/static/public/45/heart+disease.zip"
-response = requests.get(url)
-response.raise_for_status()
-
-# Create folders if needed
-raw_dir = Path("../data/raw")
-processed_dir = Path("../data/processed")
-
-raw_dir.mkdir(parents=True, exist_ok=True)
-processed_dir.mkdir(parents=True, exist_ok=True)
-
-# Save the file exactly as downloaded to data/raw/
-with zipfile.ZipFile(io.BytesIO(response.content)) as z:
-    (raw_dir / "processed.cleveland.data").write_bytes(z.read("processed.cleveland.data"))
-
-#Loading the dataset
-cols = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg",
-        "thalach", "exang", "oldpeak", "slope", "ca", "thal", "num"]
-
-df = pd.read_csv("../data/raw/processed.cleveland.data", header=None, names=cols, na_values="?")
-```
-
-```{python}
-#Class propotions for binary class
-df['target'] =(df['num']>0).astype(int)
-df.to_csv("../data/processed/heart_disease_clean.csv", index=False)
-```
-
 ### Splitting the data
 
 Before exploring the data, we split it into a training set containing 80% of the patients and a test set containing the remaining 20%. We did this first to make sure that information from the test set would not influence our analysis while building the model.
@@ -80,13 +40,6 @@ We used stratified sampling to keep the proportion of patients with and without 
 
 We used the training data for our exploratory analysis and the model development, keeping the test set separate for evaluating the final model. 
 
-```{python}
-#| output: false
-from sklearn.model_selection import train_test_split
-
-#Splitting training and test dataset
-train_data, test_data = train_test_split(df, test_size = 0.2, random_state = 123, stratify=df["target"])
-```
 
 ### Exploratory data analysis
  
@@ -96,108 +49,16 @@ We also examined the data types and missing values, and created visualizations t
 
 
 ```{python}
-# Class proportions in training data
-class_frequencies = train_data["target"].value_counts(normalize=True)
+import pandas as pd
 
-class_frequencies.rename("training_proportion").to_frame()
+pd.read_csv("../results/tables/class_proportions.csv", index_col="target")
 ```
 
 Table 1: Proportion of patients with and without heart disease in the training set.
-```{python}
-#| output: false
-print(train_data["target"].value_counts(normalize=True))
-print(test_data["target"].value_counts(normalize=True))
-```
 
+![](../results/figures/eda_proportions_part1.png)
 
-```{python}
-#| output: false
-
-#Splitting the training features and target
-X_train = train_data.drop(columns=["num","target"])
-y_train = train_data["target"]
-
-#Splitting the test features and targets
-X_test = test_data.drop(columns=["num","target"])
-y_test = test_data["target"]
-
-```
-
-```{python}
-#| output: false
-
-# Training data information to know non-null counts and data types
-train_data.info()
-```
-
-
-```{python}
-
-plot1 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('sex:N', title='Sex (0 = Female, 1 = Male)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Sex')
-plot2 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('age:Q', bin=True, title='Age (years)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Age')
-plot3 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('cp:N', title='Chest Pain Type (1–4)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Chest Pain Type')
-plot4 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('trestbps:Q', bin=True, title='Resting Blood Pressure (mm Hg)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Resting Blood Pressure')
-plot5 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('chol:Q', bin=True, title='Cholesterol (mg/dL)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Cholesterol')
-plot6 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('fbs:N', title='Fasting Blood Sugar (0 = Normal, 1 = High)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Fasting Blood Sugar')
-
-
-(plot1 | plot2 | plot3) & (plot4 | plot5 | plot6)
-```
-
-
-```{python}
-
-plot7 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('thalach:Q', bin=True, title='Maximum Heart Rate (bpm)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Maximum Heart Rate')
-
-plot8 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('restecg:N', title='Resting ECG Result'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Resting ECG')
-
-plot9 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('exang:N', title='Exercise-Induced Angina (0 = No, 1 = Yes)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Exercise-Induced Angina')
-
-plot10 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('oldpeak:Q', bin=True, title='ST Depression (Oldpeak)'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by ST Depression')
-
-plot11 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('slope:N', title='Slope of Peak Exercise ST Segment'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by ST Slope')
-
-plot12 = alt.Chart(train_data).mark_bar().encode(
-    x=alt.X('ca:N', title='Number of Major Vessels'),
-    y=alt.Y('mean(target):Q', title='Proportion with heart disease')
-).properties(title='Heart Disease Proportion by Number of Major Vessels')
-
-(plot7 | plot8 | plot9) & (plot10 | plot11 | plot12)
-
-```
+![](../results/figures/eda_proportions_part2.png)
 
 
 Figures 1 and 2: Exploratory plots of clinical measurements and heart disease status in the training set.
