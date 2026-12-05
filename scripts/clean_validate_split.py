@@ -6,6 +6,7 @@ import click
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 import csv
+import numpy as np
 
 cols = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal", "num"]
 
@@ -125,6 +126,44 @@ def main(input_path, output_path, seed):
     target_schema.validate(df)
 
     print("Check 9 passed: Expected target distribution.")
+
+    # Split into train and test sets before the correlation checks,
+    # so the test set is not used for validation
+    train_df, test_df = train_test_split(
+        df, test_size=0.2, stratify=df["num"] > 0, random_state=seed
+    )
+
+    # Absolute correlations between all columns in the training data
+    corr = train_df.corr().abs()
+
+    # Check 10: No anomalous correlations between the target and features
+    target_corr = corr["num"].drop("num")
+    if (target_corr > 0.9).any():
+        raise ValueError("Feature-target correlation exceeds the acceptable threshold.")
+
+    print("Check 10 passed: No anomalous correlations between target and features.")
+
+    # Check 11: No anomalous correlations between features
+    feature_corr = corr.drop(index="num", columns="num")
+    # np.eye makes a True diagonal; ~ flips it so the diagonal (always 1) is ignored
+    off_diagonal = feature_corr.where(~np.eye(len(feature_corr), dtype=bool))
+    if (off_diagonal > 0.9).any().any():
+        raise ValueError("Feature-feature correlation exceeds the acceptable threshold.")
+
+    print("Check 11 passed: No anomalous correlations between features.")
+
+    # Binary target for modelling: 1 = heart disease (num > 0), 0 = no disease
+    train_df = train_df.assign(target=(train_df["num"] > 0).astype(int))
+    test_df = test_df.assign(target=(test_df["num"] > 0).astype(int))
+
+
+    # Save the train and test sets
+    output_dir = Path(output_path)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    train_df.to_csv(output_dir / "train.csv", index=False)
+    test_df.to_csv(output_dir / "test.csv", index=False)
+
+
 
 if __name__ == "__main__":
     main()
