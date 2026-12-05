@@ -1,38 +1,152 @@
-"""Fit classification model on train data, evaluate on test set, save metrics and plots."""
+# fit_evaluate_model.py
+# Compares a dummy classifier, logistic regression and an SVC with 5-fold
+# cross-validation on the training data, then fits the best model
+# (logistic regression) on the full training set, evaluates it on the
+# test set, and saves the score tables and the fitted model.
+
+import os
+import pickle
+
 import click
 import pandas as pd
+from sklearn.compose import make_column_transformer
+from sklearn.dummy import DummyClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, confusion_matrix
-import altair as alt
-from pathlib import Path
+from sklearn.metrics import accuracy_score, recall_score
+from sklearn.model_selection import cross_validate
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from sklearn.svm import SVC
 
 
 @click.command()
-@click.option("--train-path", required=True, help="Cleaned train dataset path")
-@click.option("--test-path", required=True, help="Cleaned test dataset path")
-@click.option("--metric-table-out", required=True, help="Path to save evaluation metrics csv")
-@click.option("--confusion-fig-out", required=True, help="Path to save confusion matrix png")
-@click.option("--seed", type=int, required=True, help="Random seed for model")
-def main(train_path, test_path, metric_table_out, confusion_fig_out, seed):
-    train = pd.read_csv(train_path)
-    test = pd.read_csv(test_path)
-    X_train, y_train = train.drop(columns=["target"]), train["target"]
-    X_test, y_test = test.drop(columns=["target"]), test["target"]
+@click.option(
+    "--train-data",
+    type=str,
+    required=True,
+    help="File path to the training data CSV (e.g. data/processed/heart_train.csv)",
+)
+@click.option(
+    "--test-data",
+    type=str,
+    required=True,
+    help="File path to the test data CSV (e.g. data/processed/heart_test.csv)",
+)
+@click.option(
+    "--results-to",
+    type=str,
+    required=True,
+    help="Folder name to save the score tables in (e.g. results)",
+)
+@click.option(
+    "--model-to",
+    type=str,
+    required=True,
+    help="File path to save the fitted model (e.g. results/logreg_model.pickle)",
+)
+@click.option(
+    "--seed",
+    type=int,
+    default=123,
+    help="Random seed, so results are the same every run",
+)
+def main(train_data, test_data, results_to, model_to, seed):
+    """Fit, compare and evaluate heart disease classification models."""
+    os.makedirs(results_to, exist_ok=True)
+    os.makedirs(os.path.dirname(model_to) or ".", exist_ok=True)
 
-    model = LogisticRegression(random_state=seed, max_iter=1000)
-    model.fit(X_train, y_train)
-    y_pred = model.predict(X_test)
+    # Read the data made by the split script
+    train_df = pd.read_csv(train_data)
+    test_df = pd.read_csv(test_data)
 
-    report = pd.DataFrame(classification_report(y_test, y_pred, output_dict=True)).T
-    cm = confusion_matrix(y_test, y_pred)
-    cm_df = pd.DataFrame(cm, columns=["pred_0", "pred_1"], index=["true_0", "true_1"]).reset_index()
+    X_train = train_df.drop(columns=["num", "target"])
+    y_train = train_df["target"]
+    X_test = test_df.drop(columns=["num", "target"])
+    y_test = test_df["target"]
 
-    chart = alt.Chart(cm_df).mark_rect().encode(x="pred_0", y="true_0", color="pred_1")
+    # Preprocessing
+    numeric_features_cont = ["age", "trestbps", "chol", "thalach", "oldpeak"]
+    numeric_features_discrete = ["ca"]
+    categorical_features = ["cp", "restecg", "thal"]
+    binary_features = ["sex", "fbs", "exang"]
+    ordinal_features = ["slope"]
 
-    Path(metric_table_out).parent.mkdir(parents=True, exist_ok=True)
-    Path(confusion_fig_out).parent.mkdir(parents=True, exist_ok=True)
-    report.to_csv(metric_table_out)
-    chart.save(confusion_fig_out)
+    numeric_transformer_cont = make_pipeline(
+        SimpleImputer(strategy="median"), StandardScaler()
+    )
+    numeric_transformer_discrete = make_pipeline(
+        SimpleImputer(strategy="most_frequent"), StandardScaler()
+    )
+    categorical_transformer = make_pipeline(
+        SimpleImputer(strategy="most_frequent"),
+        OneHotEncoder(handle_unknown="ignore"),
+    )
+    binary_transformer = OneHotEncoder(drop="if_binary", dtype=int)
+    ordinal_transformer = OrdinalEncoder(categories=[[1, 2, 3]])
+
+    preprocessor = make_column_transformer(
+        (numeric_transformer_cont, numeric_features_cont),
+        (numeric_transformer_discrete, numeric_features_discrete),
+        (categorical_transformer, categorical_features),
+        (ordinal_transformer, ordinal_features),
+        (binary_transformer, binary_features),
+    )
+
+    # Models to compare
+    models = {
+        "Dummy Classifier": DummyClassifier(),
+        "Logistic Regression": make_pipeline(
+            preprocessor, LogisticRegression(max_iter=1000, random_state=seed)
+        ),
+        "SVC": make_pipeline(preprocessor, SVC(random_state=seed)),
+    }
+
+    # 5-fold cross-validation on the training data
+    classification_metrics = ["accuracy", "recall"]
+    cv_results = {}
+    for name, model in models.items():
+        cv_results[name] = (
+            pd.DataFrame(
+                cross_validate(
+                    model,
+                    X_train,
+                    y_train,
+                    scoring=classification_metrics,
+                    cv=5,
+                    return_train_score=True,
+                )
+            )
+            .agg(["mean", "std"])
+            .round(3)
+            .T
+        )
+
+    # Table 2: one row per score, one column per model and statistic
+    cv_table = pd.concat(cv_results, axis=1)
+    cv_table.columns = [f"{model} ({stat})" for model, stat in cv_table.columns]
+    cv_table.index.name = "score"
+    cv_table.to_csv(os.path.join(results_to, "cv_scores.csv"))
+
+    # Fit the best model on all training data and evaluate on the test set
+    best_model = models["Logistic Regression"]
+    best_model.fit(X_train, y_train)
+    y_pred = best_model.predict(X_test)
+
+    test_scores = pd.DataFrame(
+        {
+            "metric": ["accuracy", "recall"],
+            "score": [
+                accuracy_score(y_test, y_pred),
+                recall_score(y_test, y_pred),
+            ],
+        }
+    ).round(3)
+    test_scores.to_csv(os.path.join(results_to, "test_scores.csv"), index=False)
+
+    # Save the fitted model
+    with open(model_to, "wb") as f:
+        pickle.dump(best_model, f)
 
 
 if __name__ == "__main__":
