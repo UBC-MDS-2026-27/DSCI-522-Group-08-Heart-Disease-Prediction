@@ -23,7 +23,7 @@ The rendered analysis report is available [here](https://ubc-mds-2026-27.github.
 
 The following instructions explain how to reproduce the analysis and render the report.
 
-**Note:** An internet connection is required to download the dataset and the Docker image (when using Docker). Rendering the report runs the analysis again and may overwrite previously generated data and report files.
+**Note:** An internet connection is required to download the dataset and the Docker image (when using Docker). Running the analysis scripts may overwrite previously generated data and results. Rendering the report uses the saved results.
 
 ### Running the analysis using Docker
 
@@ -58,7 +58,45 @@ From the root directory of the cloned repository, run:
 ```bash
 docker compose pull
 ```
-#### 3. Render the report
+#### 3. Run the analysis scripts
+
+Run the following four commands in order from the repository root.
+
+##### 3.1 Download the dataset
+
+Download the Cleveland heart disease dataset from the UCI Machine Learning Repository and save the raw data.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download.py --url "https://archive.ics.uci.edu/static/public/45/heart+disease.zip" --filename-in-zip processed.cleveland.data --write-to data/raw/processed.cleveland.data
+```
+
+##### 3.2 Clean, validate and split the data
+
+Clean the raw dataset, perform the data validation checks, and split the data into training and test sets.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input-path data/raw/processed.cleveland.data --output-path data/processed --seed 123
+```
+
+The training and test datasets are saved as `data/processed/train.csv` and `data/processed/test.csv`.
+
+##### 3.3 Perform exploratory data analysis
+
+Generate the class proportions table and exploratory figures using the training data.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/train.csv --table-to results/tables --figure-to results/figures
+```
+
+##### 3.4 Fit and evaluate the models
+
+Compare the classification models using cross-validation, evaluate the selected model on the test set, and save the score tables and fitted model.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-data data/processed/train.csv --test-data data/processed/test.csv --results-to results --model-to results/logreg_model.pickle --seed 123
+```
+
+#### 4. Render the report
 
 From the repository root, run:
 
@@ -66,7 +104,7 @@ From the repository root, run:
 docker compose run --rm analysis-env uv run quarto render analysis/heart_disease_analysis.qmd
 ```
 
-This executes the analysis inside the Docker container and generates the HTML report at:
+This renders the report using the saved analysis results and generates the HTML report at:
 
 `analysis/heart_disease_analysis.html`
 
@@ -74,9 +112,11 @@ Open the generated HTML file in your web browser to view the report. The file is
 
 You can also view the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-08-Heart-Disease-Prediction/).
 
-#### 4. Container cleanup
+The complete Docker workflow was tested successfully on macOS, including all 11 data validation checks, model evaluation, and report rendering.
 
-The `--rm` option automatically removes the container when rendering is complete.
+#### 5. Container cleanup
+
+The `--rm` option automatically removes the container after each command completes.
 
 If you started the container in the background using
 `docker compose up -d`, stop and remove it by running:
@@ -85,7 +125,7 @@ If you started the container in the background using
 docker compose down
 ```
 
-#### 5. Contributing
+#### 6. Contributing
 
 For instructions on modifying the project or working interactively inside the Docker container, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -114,7 +154,11 @@ uv sync
 
 This installs the project's Python dependencies using the versions specified in `uv.lock`. If the required Python version is not installed, uv will download it automatically.
 
-#### 4. Render the report
+#### 4. Run the analysis scripts
+
+Run the same four analysis commands described in the Docker instructions above, omitting `docker compose run --rm analysis-env` from the beginning of each command.
+
+#### 5. Render the report
 
 From the repository root, run:
 
@@ -122,13 +166,13 @@ From the repository root, run:
 uv run quarto render analysis/heart_disease_analysis.qmd
 ```
 
-This executes the analysis and generates the HTML report at:
+This renders the report using the saved analysis results and generates the HTML report at:
 
 ```text
 analysis/heart_disease_analysis.html
 ```
 
-The analysis downloads the Cleveland dataset programmatically from the UCI Machine Learning Repository. An unmodified copy is saved in `data/raw/`, and the cleaned dataset is saved in `data/processed/`.
+The download script saves the raw dataset in `data/raw/`. The cleaning and splitting script saves the training and test datasets in `data/processed/`. The EDA and model evaluation scripts save their outputs in `results/`.
 
 ## Dependencies
 
