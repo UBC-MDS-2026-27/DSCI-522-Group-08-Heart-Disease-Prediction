@@ -112,6 +112,8 @@ Open the generated HTML file in your web browser to view the report. The file is
 
 You can also view the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-08-Heart-Disease-Prediction/).
 
+The complete Docker workflow was tested successfully on macOS, including all 11 data validation checks, model evaluation, and report rendering.
+
 #### 5. Container cleanup
 
 The `--rm` option automatically removes the container after each command completes.
