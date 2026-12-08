@@ -58,61 +58,38 @@ From the root directory of the cloned repository, run:
 ```bash
 docker compose pull
 ```
-#### 3. Run the analysis scripts
 
-Run the following four commands in order from the repository root.
-
-##### 3.1 Download the dataset
-
-Download the Cleveland heart disease dataset from the UCI Machine Learning Repository and save the raw data.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/download.py --url "https://archive.ics.uci.edu/static/public/45/heart+disease.zip" --filename-in-zip processed.cleveland.data --write-to data/raw/processed.cleveland.data
-```
-
-##### 3.2 Clean, validate and split the data
-
-Clean the raw dataset, perform the data validation checks, and split the data into training and test sets.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/clean_validate_split.py --input-path data/raw/processed.cleveland.data --output-path data/processed --seed 123
-```
-
-The training and test datasets are saved as `data/processed/train.csv` and `data/processed/test.csv`.
-
-##### 3.3 Perform exploratory data analysis
-
-Generate the class proportions table and exploratory figures using the training data.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/train.csv --table-to results/tables --figure-to results/figures
-```
-
-##### 3.4 Fit and evaluate the models
-
-Compare the classification models using cross-validation, evaluate the selected model on the test set, and save the score tables and fitted model.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-data data/processed/train.csv --test-data data/processed/test.csv --results-to results --model-to results/logreg_model.pickle --seed 123
-```
-
-#### 4. Render the report
+#### 3. Run the complete analysis
 
 From the repository root, run:
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render analysis/heart_disease_analysis.qmd
+docker compose run --rm analysis-env make all
 ```
 
-This renders the report using the saved analysis results and generates the HTML report at:
+This command downloads the dataset, cleans and validates the data, creates the training and test sets, generates exploratory tables and figures, fits and evaluates the models, renders the report, and copies it to `docs/index.html`.
 
-`analysis/heart_disease_analysis.html`
+The Makefile only reruns analysis steps when their inputs have changed or their outputs are missing.
 
-Open the generated HTML file in your web browser to view the report. The file is accessible on your local computer because the project directory is mounted inside the Docker container.
+The rendered report is saved at `analysis/heart_disease_analysis.html` and can be opened in a web browser.
 
-You can also view the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-08-Heart-Disease-Prediction/).
+#### 4. Clean and reproduce the analysis
 
-The complete Docker workflow was tested successfully on macOS, including all 11 data validation checks, model evaluation, and report rendering.
+To remove the generated data, results, and rendered report, run:
+
+```bash
+docker compose run --rm analysis-env make clean
+```
+
+This command preserves the published report in `docs/` and all source files.
+
+To rebuild the complete analysis from scratch, run:
+
+```bash
+docker compose run --rm analysis-env make all
+```
+
+The complete Makefile workflow was tested successfully inside Docker on macOS, including all 11 data validation checks, model evaluation, report rendering, and publishing.
 
 #### 5. Container cleanup
 
@@ -133,7 +110,7 @@ For instructions on modifying the project or working interactively inside the Do
 
 #### 1. Install the required tools
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Quarto](https://quarto.org/docs/get-started/). Both provide installation instructions for macOS and Windows.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), [Quarto](https://quarto.org/docs/get-started/), and [GNU Make](https://www.gnu.org/software/make/) (version 4.3 or higher). Ensure that the `make` command uses GNU Make 4.3 or newer.
 
 #### 2. Clone the repository
 
@@ -154,25 +131,42 @@ uv sync
 
 This installs the project's Python dependencies using the versions specified in `uv.lock`. If the required Python version is not installed, uv will download it automatically.
 
-#### 4. Run the analysis scripts
 
-Run the same four analysis commands described in the Docker instructions above, omitting `docker compose run --rm analysis-env` from the beginning of each command.
-
-#### 5. Render the report
+#### 4. Run the complete analysis
 
 From the repository root, run:
 
 ```bash
-uv run quarto render analysis/heart_disease_analysis.qmd
+make all
 ```
 
-This renders the report using the saved analysis results and generates the HTML report at:
+This runs the complete analysis pipeline, renders the report, and copies it to `docs/index.html`.
 
-```text
-analysis/heart_disease_analysis.html
+#### 5. Clean generated files
+
+To remove generated data, results, and the rendered report, run:
+
+```bash
+make clean
 ```
 
-The download script saves the raw dataset in `data/raw/`. The cleaning and splitting script saves the training and test datasets in `data/processed/`. The EDA and model evaluation scripts save their outputs in `results/`.
+To reproduce the analysis from scratch, run `make all` again.
+
+
+### Running the tests
+
+To run the project's unit tests inside Docker, run the following command from the repository root:
+
+```bash
+docker compose run --rm analysis-env uv run pytest
+```
+
+To run the tests locally after setting up the Python environment, run:
+
+```bash
+uv run pytest
+```
+
 
 ## Dependencies
 
@@ -184,6 +178,7 @@ The following dependencies are included in the Docker image and only need to be 
 - [Quarto](https://quarto.org/) (version 1.11.9 or higher)
 - Python 3.14, managed through uv
 - Python packages specified in [`pyproject.toml`](pyproject.toml), with versions locked in [`uv.lock`](uv.lock)
+- [GNU Make](https://www.gnu.org/software/make/) (version 4.3 or higher)
 
 ## AI use statement
 
