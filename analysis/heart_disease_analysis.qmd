@@ -45,27 +45,25 @@ We used the training data for our exploratory analysis and the model development
 
 ### Exploratory data analysis
  
-We started by exploring the training data to better understand the patients and the clinical measurements available. First, we checked the proportions of patients with and without heart disease to see whether one class was much more common than the other. As shown in Table 1, the two groups were fairly balanced, which makes accuracy a more useful measure of model performance.
+We started by exploring the training data to better understand the patients and the clinical measurements available. First, we checked the proportions of patients with and without heart disease to see whether one class was much more common than the other. As shown in @tbl-class-proportions, the two groups were fairly balanced, which makes accuracy a more useful measure of model performance.
 
 We also examined the data types and missing values, and created visualizations to explore how different clinical measurements relate to the presence of heart disease. These included age, cholesterol, blood pressure, maximum heart rate, and other measurements recorded for each patient. We only used the training data for these visualizations, so that the test data would remain separate from our analysis.
 
-
 ```{python}
+#| label: tbl-class-proportions
+#| tbl-cap: Proportion of patients with and without heart disease in the training set.
 import pandas as pd
 
 pd.read_csv("../results/tables/class_proportions.csv", index_col="target")
 ```
 
-Table 1: Proportion of patients with and without heart disease in the training set.
 
-![](../results/figures/eda_proportions_part1.png)
+![Proportion of patients with heart disease by sex, age, chest pain type, resting blood pressure, cholesterol and fasting blood sugar, in the training set.](../results/figures/eda_proportions_part1.png){#fig-eda-part1}
 
-![](../results/figures/eda_proportions_part2.png)
+![Proportion of patients with heart disease by maximum heart rate, resting ECG, exercise-induced angina, ST depression, ST slope and number of major vessels, in the training set.](../results/figures/eda_proportions_part2.png){#fig-eda-part2}
 
 
-Figures 1 and 2: Exploratory plots of clinical measurements and heart disease status in the training set.
-
-The exploratory plots show that the proportion of patients with heart disease varies across several clinical measurements. Patients with exercise-induced angina (chest pain during exercise), chest pain type 4, and a higher number of major vessels tend to have a higher proportion of heart disease. In contrast, fasting blood sugar and resting blood pressure show less obvious differences across groups. This suggests that some measurements may be more useful than others for predicting heart disease.
+The exploratory plots in @fig-eda-part1 and @fig-eda-part2 show that the proportion of patients with heart disease varies across several clinical measurements. Patients with exercise-induced angina (chest pain during exercise), chest pain type 4, and a higher number of major vessels tend to have a higher proportion of heart disease. In contrast, fasting blood sugar and resting blood pressure show less obvious differences across groups. This suggests that some measurements may be more useful than others for predicting heart disease.
 
 
 ### Preprocessing
@@ -94,27 +92,29 @@ However, accuracy alone does not tell us how well the model identifies patients 
 
 ## Results
  
-We compared the performance of the dummy classifier, logistic regression, and support vector classifier (SVC) using cross-validation. Table 2 shows the average accuracy and recall scores for each model, along with their standard deviations.
+We compared the performance of the dummy classifier, logistic regression, and support vector classifier (SVC) using cross-validation. @tbl-cv-scores shows the average accuracy and recall scores for each model, along with their standard deviations.
 
 The dummy classifier had an average validation accuracy of 0.541 and a recall of 0, because it did not predict any patients as having heart disease. Logistic regression had the highest validation scores, with an accuracy of 0.831 and recall of 0.758. The support vector classifier (SVC) was close behind at 0.810 accuracy and 0.748 recall. However, its training accuracy was 0.912, noticeably higher than its validation accuracy, which suggests that it may be overfitting the training data.
 
 
 ```{python}
-import pandas as pd
+#| label: tbl-cv-scores
+#| tbl-cap: Mean cross-validation accuracy and recall scores for the three classification models, including their standard deviations. Rows labelled "test" refer to the validation folds in cross-validation, not the held-out test set.
 pd.read_csv("../results/cv_scores.csv", index_col="score")
 ```
 
-Table 2: Mean cross-validation accuracy and recall scores for the three classification models, including their standard deviations. Rows labelled “test” refer to the validation folds in cross-validation, not the held-out test set.
 
 We selected logistic regression for the final test evaluation because it had the highest cross-validation accuracy and recall of the three models. Its validation performance was also closer to its training performance than SVC's, giving us less reason to be concerned about overfitting. Another advantage is that logistic regression is relatively straightforward to interpret.
 
 ```{python}
+#| label: tbl-test-scores
+#| tbl-cap: Accuracy and recall of logistic regression on the test set.
 pd.read_csv("../results/test_scores.csv", index_col="metric")
 ```
 
 Table 3: Accuracy and recall of logistic regression on the test set.
 
-We then trained logistic regression on the full training set and evaluated it using the test set. The model achieved an accuracy of 90.2%, meaning it correctly classified approximately nine out of ten patients. Its recall was 82.1%, meaning it correctly identified about eight out of ten patients who had heart disease.
+We then trained logistic regression on the full training set and evaluated it using the test set (@tbl-test-scores). The model achieved an accuracy of 90.2%, meaning it correctly classified approximately nine out of ten patients. Its recall was 82.1%, meaning it correctly identified about eight out of ten patients who had heart disease.
 
 Although the model performed reasonably well overall, the recall score shows that some patients with heart disease were incorrectly classified as not having it. This is an important limitation, especially when considering the potential use of the model in a healthcare setting.
 
