@@ -14,10 +14,14 @@ from sklearn.dummy import DummyClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, recall_score
-from sklearn.model_selection import cross_validate
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from sklearn.svm import SVC
+
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.summarize_cv_scores import summarize_cv_scores
 
 
 @click.command()
@@ -106,20 +110,8 @@ def main(train_data, test_data, results_to, model_to, seed):
     classification_metrics = ["accuracy", "recall"]
     cv_results = {}
     for name, model in models.items():
-        cv_results[name] = (
-            pd.DataFrame(
-                cross_validate(
-                    model,
-                    X_train,
-                    y_train,
-                    scoring=classification_metrics,
-                    cv=5,
-                    return_train_score=True,
-                )
-            )
-            .agg(["mean", "std"])
-            .round(3)
-            .T
+        cv_results[name] = summarize_cv_scores(
+            model, X_train, y_train, classification_metrics, cv=5
         )
 
     # Table 2: one row per score, one column per model and statistic
