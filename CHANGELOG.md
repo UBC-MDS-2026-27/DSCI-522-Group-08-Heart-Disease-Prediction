@@ -22,3 +22,7 @@ This file lists the changes we made in response to feedback from the TAs and pee
 | Report shows accuracy and recall but no confusion matrix of the model's errors | Peer review, @catrionamcintosh | <to fill> | <PR link> |
 | Categorical codes (e.g. chest pain type 1–4) are not explained | Peer review, @catrionamcintosh | <to fill> | <PR link> |
 | Scripts don't follow black style (`black --check` reports all 4 would be reformatted) | Peer review, @catrionamcintosh | <to fill> | <PR link> |
+| Correlation checks (Check 10) use num (codes 0–4) instead of the binary target, so a leaking predictor could be missed | Peer review, @datasci201195 | <to fill> | <PR link> |
+| The report mentions interpretability of logistic regression but doesn't show how predictors relate to predictions | Peer review, @datasci201195 | <to fill> | <PR link> |
+| CONTRIBUTING.md doesn't say where to ask questions or get help | Peer review, @datasci201195 | <to fill> | <PR link> |
+| Report lists the authors but not their affiliation | Peer review, @datasci201195 | <to fill> | <PR link> |
