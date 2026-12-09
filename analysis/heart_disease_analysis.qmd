@@ -84,11 +84,9 @@ We also examined the data types and missing values, and created visualizations t
 pd.read_csv("../results/tables/class_proportions.csv", index_col="target")
 ```
 
+![Proportion of patients with heart disease by sex, age, chest pain type, resting blood pressure, cholesterol and fasting blood sugar, in the training set. The number above each bar is the number of patients in that group.](../results/figures/eda_proportions_part1.png){#fig-eda-part1}
 
-![Proportion of patients with heart disease by sex, age, chest pain type, resting blood pressure, cholesterol and fasting blood sugar, in the training set.](../results/figures/eda_proportions_part1.png){#fig-eda-part1}
-
-![Proportion of patients with heart disease by maximum heart rate, resting ECG, exercise-induced angina, ST depression, ST slope and number of major vessels, in the training set.](../results/figures/eda_proportions_part2.png){#fig-eda-part2}
-
+![Proportion of patients with heart disease by maximum heart rate, resting ECG, exercise-induced angina, ST depression, ST slope, number of major vessels and thallium scan result, in the training set. The number above each bar is the number of patients in that group.](../results/figures/eda_proportions_part2.png){#fig-eda-part2}
 
 The exploratory plots in @fig-eda-part1 and @fig-eda-part2 show that the proportion of patients with heart disease varies across several clinical measurements. Patients with exercise-induced angina (chest pain during exercise), chest pain type 4, and a higher number of major vessels tend to have a higher proportion of heart disease. In contrast, fasting blood sugar and resting blood pressure show less obvious differences across groups. This suggests that some measurements may be more useful than others for predicting heart disease.
 

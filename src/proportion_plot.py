@@ -23,8 +23,9 @@ def proportion_plot(data, column, column_type, x_title, title):
 
     Returns
     -------
-    altair.Chart
-        Bar chart with the proportion of heart disease on the y-axis.
+    altair.LayerChart
+        Bar chart with the proportion of heart disease on the y-axis,
+        and a text label with the number of patients above each bar.
 
     Examples
     --------
@@ -40,8 +41,10 @@ def proportion_plot(data, column, column_type, x_title, title):
         raise ValueError("column_type must be 'N' or 'Q'.")
 
     x = alt.X(f"{column}:{column_type}", title=x_title, bin=(column_type == "Q"))
+    y = alt.Y("mean(target):Q", title="Proportion with heart disease")
 
-    return alt.Chart(data).mark_bar().encode(
-        x=x,
-        y=alt.Y("mean(target):Q", title="Proportion with heart disease"),
-    ).properties(title=title)
+    base = alt.Chart(data).encode(x=x, y=y)
+    bars = base.mark_bar()
+    counts = base.mark_text(dy=-6, fontSize=10).encode(text=alt.Text("count():Q"))
+
+    return alt.layer(bars, counts).properties(title=title)
