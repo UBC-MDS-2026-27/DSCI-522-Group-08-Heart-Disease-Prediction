@@ -17,34 +17,48 @@ data = pd.DataFrame({
 })
 
 
+# helper: get the settings of the bar layer and the count-label layer
+def get_layers(chart):
+    bars, counts = chart.to_dict()["layer"]
+    return bars, counts
+
+
 # normal case 1: a categorical column gives one bar per value (no bins)
 def test_categorical_column():
     chart = proportion_plot(data, "sex", "N", "Sex", "By Sex")
-    x = chart.to_dict()["encoding"]["x"]
-    assert isinstance(chart, alt.Chart)
-    assert x["field"] == "sex"
-    assert x["type"] == "nominal"
-    assert not x.get("bin")
+    bars, counts = get_layers(chart)
+    assert isinstance(chart, alt.LayerChart)
+    assert bars["encoding"]["x"]["field"] == "sex"
+    assert bars["encoding"]["x"]["type"] == "nominal"
+    assert not bars["encoding"]["x"].get("bin")
     assert chart.to_dict()["title"] == "By Sex"
 
 
 # normal case 2: a numeric column gets grouped into bins
 def test_numeric_column_is_binned():
     chart = proportion_plot(data, "age", "Q", "Age (years)", "By Age")
-    x = chart.to_dict()["encoding"]["x"]
-    y = chart.to_dict()["encoding"]["y"]
-    assert x["field"] == "age"
-    assert x["bin"] is True
-    assert x["title"] == "Age (years)"
-    assert y["aggregate"] == "mean"
-    assert y["field"] == "target"
+    bars, counts = get_layers(chart)
+    assert bars["encoding"]["x"]["field"] == "age"
+    assert bars["encoding"]["x"]["bin"] is True
+    assert bars["encoding"]["x"]["title"] == "Age (years)"
+    assert bars["encoding"]["y"]["aggregate"] == "mean"
+    assert bars["encoding"]["y"]["field"] == "target"
+
+
+# normal case 3: each bar has a label with the number of patients
+def test_bars_show_patient_counts():
+    chart = proportion_plot(data, "sex", "N", "Sex", "By Sex")
+    bars, counts = get_layers(chart)
+    assert bars["mark"]["type"] == "bar"
+    assert counts["mark"]["type"] == "text"
+    assert counts["encoding"]["text"]["aggregate"] == "count"
 
 
 # edge case: a column where every patient has the same value still works
 def test_single_value_column():
     one_value = pd.DataFrame({"sex": [1, 1, 1], "target": [0, 1, 1]})
     chart = proportion_plot(one_value, "sex", "N", "Sex", "By Sex")
-    assert isinstance(chart, alt.Chart)
+    assert isinstance(chart, alt.LayerChart)
 
 
 # error cases: wrong inputs give a clear error

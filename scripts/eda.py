@@ -18,6 +18,7 @@ from src.proportion_plot import proportion_plot
 @click.option("--training-data", required=True, help="Path to the training data (.csv).")
 @click.option("--table-to", required=True, help="Folder to save the table in.")
 @click.option("--figure-to", required=True, help="Folder to save the figures in.")
+
 def main(training_data, table_to, figure_to):
     """Save the class proportions table and the exploratory figures."""
     # read the training data
@@ -51,8 +52,9 @@ def main(training_data, table_to, figure_to):
     plot10 = proportion_plot(train_data, "oldpeak", "Q", "ST Depression (Oldpeak)", "Heart Disease Proportion by ST Depression")
     plot11 = proportion_plot(train_data, "slope", "N", "Slope of Peak Exercise ST Segment", "Heart Disease Proportion by ST Slope")
     plot12 = proportion_plot(train_data, "ca", "N", "Number of Major Vessels", "Heart Disease Proportion by Number of Major Vessels")
+    plot13 = proportion_plot(train_data, "thal", "N", "Thallium Scan (3 = Normal, 6 = Fixed, 7 = Reversible)", "Heart Disease Proportion by Thallium Scan")
 
-    figure2 = (plot7 | plot8 | plot9) & (plot10 | plot11 | plot12)
+    figure2 = (plot7 | plot8 | plot9) & (plot10 | plot11 | plot12) & plot13
     figure2.save(os.path.join(figure_to, "eda_proportions_part2.png"))
 
 
