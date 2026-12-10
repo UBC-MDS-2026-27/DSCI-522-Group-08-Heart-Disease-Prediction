@@ -44,6 +44,13 @@ svc_cv_accuracy = cv("SVC", "test_accuracy")
 svc_cv_recall = cv("SVC", "test_recall")
 svc_train_accuracy = cv("SVC", "train_accuracy")
 
+# cross-validation standard deviations
+def cv_std(model, score):
+    return f"{cv_scores.loc[score, model + ' (std)']:.3f}"
+
+logreg_cv_accuracy_std = cv_std("Logistic Regression", "test_accuracy")
+svc_cv_accuracy_std = cv_std("SVC", "test_accuracy")
+
 # number of patients
 n_patients = len(train_data) + len(test_data)
 ```
@@ -51,7 +58,7 @@ n_patients = len(train_data) + len(test_data)
 
 ## Summary
 
-In this project, we explored whether clinical measurements such as age, blood pressure, and cholesterol levels could be used to predict the presence of heart disease. Using the Cleveland Heart Disease dataset from the UCI Machine Learning Repository, we compared three classification models: a dummy classifier, logistic regression, and a support vector classifier. We selected logistic regression as our final model, which achieved an accuracy of `{python} test_accuracy` and a recall of `{python} test_recall` on the test set. Although the model correctly classified most patients, it still missed about one in five patients who had heart disease. This is an important limitation because failing to identify patients with heart disease could have serious consequences in a healthcare setting. Our findings suggest that clinical measurements can provide useful information for predicting heart disease, but further testing on larger and more diverse datasets would be needed before considering the model for clinical use.
+In this project, we explored whether clinical measurements such as age, blood pressure, and cholesterol levels could be used to predict the presence of heart disease. Using the Cleveland Heart Disease dataset from the UCI Machine Learning Repository, we compared three classification models: a dummy classifier, logistic regression, and a support vector classifier. We selected logistic regression as our final model, which achieved an accuracy of `{python} test_accuracy` and a recall of `{python} test_recall` on the test set. Although the model correctly classified most patients, it still missed about one in five patients who had heart disease. This is an important limitation because failing to identify patients with heart disease could have serious consequences in a healthcare setting. Our findings suggest that clinical measurements can provide useful information for predicting heart disease, but further testing on larger and more diverse datasets would be needed before considering the model for clinical use. 
 
 ## Introduction
 
@@ -159,7 +166,7 @@ pd.read_csv("../results/cv_scores.csv", index_col="score")
 ```
 
 
-We selected logistic regression for the final test evaluation because it had the highest cross-validation accuracy and recall of the three models. Its validation performance was also closer to its training performance than SVC's, giving us less reason to be concerned about overfitting. Another advantage is that logistic regression is relatively straightforward to interpret.
+We selected logistic regression for the final test evaluation because it had the highest cross-validation accuracy and recall of the three models. Its validation performance was also closer to its training performance than SVC's, giving us less reason to be concerned about overfitting. Another advantage is that logistic regression is relatively straightforward to interpret. However, the difference between logistic regression and SVC was small: their mean cross-validation accuracies (`{python} logreg_cv_accuracy` and `{python} svc_cv_accuracy`) differ by less than one standard deviation (`{python} logreg_cv_accuracy_std` and `{python} svc_cv_accuracy_std`). This means the two models performed comparably, and a different split of the data could change which one scores higher. Both models were also fitted with scikit-learn's default hyperparameters.
 
 ```{python}
 #| label: tbl-test-scores
@@ -182,7 +189,7 @@ We expected the clinical measurements to provide some predictive information, si
 
 There are also limitations to our analysis. The Cleveland dataset is relatively small, with `{python} n_patients` patient records, which makes it difficult to know how well the model would perform on a larger and more diverse population. We also only compared three classification models, so it is possible that other approaches could produce different results. In addition, the dataset does not necessarily represent patients in other healthcare settings.
 
-For future work, we could explore additional models and investigate whether adjusting the classification threshold would improve recall. We could also evaluate the model using data from a different patient population to better understand how well it generalizes. Overall, our findings suggest that clinical measurements can be useful for predicting heart disease, but more testing would be needed before a model like this could be considered for use in medical decision-making.
+For future work, we could explore additional models and investigate whether adjusting the classification threshold would improve recall. We could also tune the models' hyperparameters with cross-validation, such as the regularization strength `C` for logistic regression, and `C` and `gamma` for SVC. This might reduce SVC's overfitting and could change which model performs best. Finally, we could also evaluate the model using data from a different patient population to better understand how well it generalizes. Overall, our findings suggest that clinical measurements can be useful for predicting heart disease, but more testing would be needed before a model like this could be considered for use in medical decision-making.
 
 
  
