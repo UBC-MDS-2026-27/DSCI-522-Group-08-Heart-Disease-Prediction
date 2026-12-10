@@ -146,18 +146,23 @@ def main(input_path, output_path, seed):
         df, test_size=0.2, stratify=df["num"] > 0, random_state=seed
     )
 
+     # Binary target for modelling: 1 = heart disease (num > 0), 0 = no disease
+    train_df = train_df.assign(target=(train_df["num"] > 0).astype(int))
+    test_df = test_df.assign(target=(test_df["num"] > 0).astype(int))
+
     # Absolute correlations between all columns in the training data
     corr = train_df.corr().abs()
 
     # Check 10: No anomalous correlations between the target and features
-    target_corr = corr["num"].drop("num")
+    target_corr = corr["target"].drop(["num", "target"])
     if (target_corr > 0.9).any():
         raise ValueError("Feature-target correlation exceeds the acceptable threshold.")
 
     print("Check 10 passed: No anomalous correlations between target and features.")
 
     # Check 11: No anomalous correlations between features
-    feature_corr = corr.drop(index="num", columns="num")
+    feature_corr = corr.drop(index=["num", "target"], columns=["num", "target"])
+    
     # np.eye makes a True diagonal; ~ flips it so the diagonal (always 1) is ignored
     off_diagonal = feature_corr.where(~np.eye(len(feature_corr), dtype=bool))
     if (off_diagonal > 0.9).any().any():
@@ -167,10 +172,7 @@ def main(input_path, output_path, seed):
 
     print("Check 11 passed: No anomalous correlations between features.")
 
-    # Binary target for modelling: 1 = heart disease (num > 0), 0 = no disease
-    train_df = train_df.assign(target=(train_df["num"] > 0).astype(int))
-    test_df = test_df.assign(target=(test_df["num"] > 0).astype(int))
-
+   
     # Save the train and test sets
     output_dir = Path(output_path)
     output_dir.mkdir(parents=True, exist_ok=True)
