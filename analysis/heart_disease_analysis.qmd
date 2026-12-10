@@ -1,6 +1,15 @@
 ---
 title: "Predicting Heart Disease from Routine Clinical Measurements"
-author: "Yuhao Gao, Sarika Tasnim, Christa Ingabire, Nassiba Taib"
+author:
+  - name: Christa Ingabire
+    affiliations: University of British Columbia, Master of Data Science
+  - name: Sarika Tasnim
+    affiliations: University of British Columbia, Master of Data Science
+  - name: Nassiba Taib
+    affiliations: University of British Columbia, Master of Data Science
+  - name: Yuhao Gao
+    affiliations: University of British Columbia, Master of Data Science
+    
 date: "November 21, 2026"
 format:
     html:
