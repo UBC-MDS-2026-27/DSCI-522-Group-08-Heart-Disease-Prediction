@@ -61,6 +61,27 @@ To answer this question, we use the Heart Disease data set [@janosi1989], source
 
 We used the Cleveland data from the UCI Machine Learning Repository. Since the dataset does not include column names, we added them based on the documentation provided by UCI, and missing values (recorded as question marks) were read in as missing. The original dataset records heart disease diagnoses using values from 0 to 4. Since our goal is to predict whether a patient has heart disease rather than how severe it is, we created a binary target variable. Patients with a value of 0 were classified as not having heart disease, while values from 1 to 4 were grouped together to indicate its presence. We downloaded the dataset directly from its original source using Python, saved an unmodified copy in `data/raw/`, and stored the cleaned data in `data/processed/`.
 
+@tbl-variables lists the variables in the data and what their values mean, based on the UCI documentation [@janosi1989].
+
+| Variable | Description | Values |
+|---|---|---|
+| `age` | Age | years |
+| `sex` | Sex | 0 = female, 1 = male |
+| `cp` | Chest pain type | 1 = typical angina, 2 = atypical angina, 3 = non-anginal pain, 4 = asymptomatic |
+| `trestbps` | Resting blood pressure | mm Hg |
+| `chol` | Serum cholesterol | mg/dL |
+| `fbs` | Fasting blood sugar above 120 mg/dL | 0 = no, 1 = yes |
+| `restecg` | Resting electrocardiogram result | 0 = normal, 1 = ST-T wave abnormality, 2 = left ventricular hypertrophy |
+| `thalach` | Maximum heart rate during exercise | beats per minute |
+| `exang` | Chest pain caused by exercise (exercise-induced angina) | 0 = no, 1 = yes |
+| `oldpeak` | ST depression caused by exercise, relative to rest | mm |
+| `slope` | Slope of the peak exercise ST segment | 1 = upsloping, 2 = flat, 3 = downsloping |
+| `ca` | Number of major vessels coloured by fluoroscopy | 0–3 |
+| `thal` | Thallium scan result | 3 = normal, 6 = fixed defect, 7 = reversible defect |
+| `target` | Heart disease (our prediction target) | 0 = absent, 1 = present |
+
+: Variables in the Cleveland heart disease data and the meaning of their values. {#tbl-variables}
+
 
 ### Splitting the data
 
@@ -88,7 +109,7 @@ pd.read_csv("../results/tables/class_proportions.csv", index_col="target")
 
 ![Proportion of patients with heart disease by maximum heart rate, resting ECG, exercise-induced angina, ST depression, ST slope, number of major vessels and thallium scan result, in the training set. The number above each bar is the number of patients in that group.](../results/figures/eda_proportions_part2.png){#fig-eda-part2}
 
-The exploratory plots in @fig-eda-part1 and @fig-eda-part2 show that the proportion of patients with heart disease varies across several clinical measurements. Patients with exercise-induced angina (chest pain during exercise), chest pain type 4, and a higher number of major vessels tend to have a higher proportion of heart disease. In contrast, fasting blood sugar and resting blood pressure show less obvious differences across groups. This suggests that some measurements may be more useful than others for predicting heart disease.
+The exploratory plots in @fig-eda-part1 and @fig-eda-part2 show that the proportion of patients with heart disease varies across several clinical measurements. Patients with exercise-induced angina (chest pain during exercise), chest pain type 4 (asymptomatic), and a higher number of major vessels tend to have a higher proportion of heart disease. In contrast, fasting blood sugar and resting blood pressure show less obvious differences across groups. This suggests that some measurements may be more useful than others for predicting heart disease.
 
 
 ### Preprocessing
