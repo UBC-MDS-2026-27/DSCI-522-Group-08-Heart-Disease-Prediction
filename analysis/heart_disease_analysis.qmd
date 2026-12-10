@@ -115,6 +115,11 @@ We used accuracy and recall to evaluate the models. Accuracy measures the propor
 However, accuracy alone does not tell us how well the model identifies patients who actually have heart disease. For this reason, we also looked at recall, which measures the proportion of patients with heart disease that the model correctly identifies. We considered recall important because missing a patient with heart disease could have more serious consequences than incorrectly identifying someone as having the disease.
 
 
+### Software
+
+We carried out the analysis in Python [@python2009], using pandas [@mckinney2010] for data handling, pandera [@bantilan2020] for data validation, Altair [@vanderplas2018] for visualizations, and scikit-learn [@pedregosa2011] for modelling. The report was written with Quarto [@allaire2022].
+
+
 ## Results
  
 We compared the performance of the dummy classifier, logistic regression, and support vector classifier (SVC) using cross-validation. @tbl-cv-scores shows the average accuracy and recall scores for each model, along with their standard deviations.
