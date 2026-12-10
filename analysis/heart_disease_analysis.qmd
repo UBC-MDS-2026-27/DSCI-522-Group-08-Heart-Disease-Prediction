@@ -52,6 +52,16 @@ def cv_std(model, score):
 logreg_cv_accuracy_std = cv_std("Logistic Regression", "test_accuracy")
 svc_cv_accuracy_std = cv_std("SVC", "test_accuracy")
 
+# logistic regression odds ratios
+coefficients = pd.read_csv("../results/coefficients.csv", index_col="feature")
+
+def odds(feature):
+    return f"{coefficients.loc[feature, 'odds_ratio']:.2f}"
+
+exang_odds = odds("exang_1.0")
+cp4_odds = odds("cp_4.0")
+thalach_odds = odds("thalach")
+
 # number of patients
 n_patients = len(train_data) + len(test_data)
 n_test = len(test_data)
@@ -194,6 +204,16 @@ cm_table
 Although the model performed reasonably well overall, the recall score shows that some patients with heart disease were incorrectly classified as not having it. This is an important limitation, especially when considering the potential use of the model in a healthcare setting.
 
 As shown in @tbl-confusion-matrix, the model produced `{python} int(cm_table.iloc[1, 0])` false negatives (missed heart disease cases) and `{python} int(cm_table.iloc[0, 1])` false positive (incorrectly predicted heart disease).
+
+To understand how the model uses the clinical measurements, @tbl-coefficients shows the 10 largest logistic regression coefficients and their odds ratios. An odds ratio above 1 means a higher value of that feature increases the predicted odds of heart disease, and below 1 means it decreases them. Because numeric features were standardized, their odds ratios describe the effect of a one standard deviation increase. For yes/no features such as sex and exercise-induced angina, the odds ratio compares the "yes" (or male) group to the other group. For chest pain type, resting ECG and thallium scan, each category has its own column, so their odds ratios are best compared with each other rather than with a single reference category.
+
+```{python}
+#| label: tbl-coefficients
+#| tbl-cap: The 10 largest logistic regression coefficients and their odds ratios, sorted by size of effect.
+coefficients.head(10)
+```
+
+These results agree with our exploratory analysis. Patients with exercise-induced angina had `{python} exang_odds` times the predicted odds of heart disease, and asymptomatic chest pain (type 4) had an odds ratio of `{python} cp4_odds`. Both groups also had the highest proportions of heart disease in @fig-eda-part1 and @fig-eda-part2. In contrast, a higher maximum heart rate lowered the predicted odds (odds ratio `{python} thalach_odds` per standard deviation), matching the downward trend in the EDA figure.
 
 
 ## Discussion
