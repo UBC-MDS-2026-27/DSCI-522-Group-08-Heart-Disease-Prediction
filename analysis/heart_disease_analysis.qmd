@@ -43,6 +43,7 @@ logreg_cv_recall = cv("Logistic Regression", "test_recall")
 svc_cv_accuracy = cv("SVC", "test_accuracy")
 svc_cv_recall = cv("SVC", "test_recall")
 svc_train_accuracy = cv("SVC", "train_accuracy")
+logreg_cv_accuracy_pct = f"{cv_scores.loc['test_accuracy', 'Logistic Regression (mean)'] * 100:.1f}%"
 
 # cross-validation standard deviations
 def cv_std(model, score):
@@ -53,6 +54,7 @@ svc_cv_accuracy_std = cv_std("SVC", "test_accuracy")
 
 # number of patients
 n_patients = len(train_data) + len(test_data)
+n_test = len(test_data)
 ```
 
 
@@ -192,7 +194,7 @@ However, the recall score of `{python} test_recall` is important to consider. Al
 
 We expected the clinical measurements to provide some predictive information, since they are related to heart health, but we did not expect the model to identify every patient correctly. The difference between accuracy and recall was a useful reminder that good overall performance does not mean the model catches every positive case.
 
-There are also limitations to our analysis. The Cleveland dataset is relatively small, with `{python} n_patients` patient records, which makes it difficult to know how well the model would perform on a larger and more diverse population. We also only compared three classification models, so it is possible that other approaches could produce different results. In addition, the dataset does not necessarily represent patients in other healthcare settings.
+There are also limitations to our analysis. Our test accuracy (`{python} test_accuracy`) was noticeably higher than the cross-validation accuracy (`{python} logreg_cv_accuracy_pct`). Because the test set contains only `{python} n_test` patients, a few patients being classified differently could change the test score considerably, so this higher score may partly be due to chance and should be read with caution. The Cleveland dataset is relatively small, with `{python} n_patients` patient records, which makes it difficult to know how well the model would perform on a larger and more diverse population. We also only compared three classification models, so it is possible that other approaches could produce different results. In addition, the dataset does not necessarily represent patients in other healthcare settings.
 
 For future work, we could explore additional models and investigate whether adjusting the classification threshold would improve recall. We could also tune the models' hyperparameters with cross-validation, such as the regularization strength `C` for logistic regression, and `C` and `gamma` for SVC. This might reduce SVC's overfitting and could change which model performs best. Finally, we could also evaluate the model using data from a different patient population to better understand how well it generalizes. Overall, our findings suggest that clinical measurements can be useful for predicting heart disease, but more testing would be needed before a model like this could be considered for use in medical decision-making.
 
