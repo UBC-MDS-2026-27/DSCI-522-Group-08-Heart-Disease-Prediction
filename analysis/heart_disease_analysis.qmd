@@ -64,7 +64,7 @@ In this project, we explored whether clinical measurements such as age, blood pr
 
 Cardiovascular diseases (CVDs) are a group of disorders of the heart and blood vessels, and are the leading cause of death globally. According to the World Health Organization, CVDs were responsible for approximately 19.8 million deaths in 2022, which is about 32% of all deaths globally [@who2025]. One of the most common forms of CVDs is coronary heart disease, which develops when arteries that supply blood to the heart muscle become narrowed. This reduces blood flow to the heart and can cause a heart attack. 
 
-Diagnosing coronary heart disease with certainty requires medical procedures such as angiography, which is an expensive and invasive procedure in which dye is injected into the blood vessels and imaged with X-rays. This captured our interest in whether measurements that are commonly collected in routine medical examinations, such as age, blood pressure, cholesterol, could help to reliably predict who is likely to have heart disease. 
+Diagnosing coronary heart disease with certainty requires medical procedures such as angiography, which is an expensive and invasive procedure in which dye is injected into the blood vessels and imaged with X-rays. This captured our interest in whether measurements that are commonly collected in routine medical examinations, such as age, blood pressure and cholesterol, could help to reliably predict who is likely to have heart disease. 
 
 In this project, we ask the following question: **Can routine clinical measurements be used to predict whether a patient has heart disease?**
 
@@ -112,7 +112,7 @@ We used the training data for our exploratory analysis and the model development
  
 We started by exploring the training data to better understand the patients and the clinical measurements available. First, we checked the proportions of patients with and without heart disease to see whether one class was much more common than the other. As shown in @tbl-class-proportions, the two groups were fairly balanced, which makes accuracy a more useful measure of model performance.
 
-We also examined the data types and missing values, and created visualizations to explore how different clinical measurements relate to the presence of heart disease. These included age, cholesterol, blood pressure, maximum heart rate, and other measurements recorded for each patient. We only used the training data for these visualizations, so that the test data would remain separate from our analysis.
+We also examined the data types and missing values, and created visualizations to explore how different clinical measurements relate to the presence of heart disease. These included age, cholesterol, blood pressure, maximum heart rate, ST depression (a drop in part of the electrocardiogram reading during exercise, which can indicate reduced blood flow to the heart) and other measurements recorded for each patient. We only used the training data for these visualizations, so that the test data would remain separate from our analysis.
 
 ```{python}
 #| label: tbl-class-proportions
@@ -130,7 +130,7 @@ The exploratory plots in @fig-eda-part1 and @fig-eda-part2 show that the proport
 
 ### Preprocessing
  
-Before training the models, we needed to prepare the data because the clinical measurements are not all recorded in the same way. For numerical measurements such as age, cholesterol, and blood pressure, we filled missing values using the median and standardized the values so that differences in their scales would not affect the models. For the number of major vessels, we replaced missing values with the most common value and then standardized so that they are on the same scale.
+Before training the models, we needed to prepare the data because the clinical measurements are not all recorded in the same way. For numerical measurements such as age, cholesterol, and blood pressure, we filled missing values using the median and standardized the values so that differences in their scales would not affect the models. For the number of major vessels, we replaced missing values with the most common value and then standardized them so that they are on the same scale.
 
 We used one-hot encoding for categorical measurements such as chest pain type, resting electrocardiogram results, and thallium scan results, meaning each category became its own indicator column. We encoded the slope of the ST segment as an ordered category and used binary indicator columns for sex, fasting blood sugar, and exercise-induced chest pain. These preprocessing steps were combined with each model in a pipeline so that the transformations could be fitted within the training folds during cross-validation.
 
