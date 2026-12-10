@@ -51,9 +51,7 @@ def download_and_extract_zip(
 
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         if filename_in_zip not in archive.namelist():
-            raise ValueError(
-                f"File '{filename_in_zip}' not found in the zip archive."
-            )
+            raise ValueError(f"File '{filename_in_zip}' not found in the zip archive.")
         out_path.write_bytes(archive.read(filename_in_zip))
 
     return out_path

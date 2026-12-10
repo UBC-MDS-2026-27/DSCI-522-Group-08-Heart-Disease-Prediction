@@ -32,7 +32,9 @@ def test_download_and_extract_normal_single_file(tmp_path):
 
     out_file = tmp_path / "raw" / "processed.cleveland.data"
 
-    with patch("src.download_data.requests.get", return_value=mock_response) as mock_get:
+    with patch(
+        "src.download_data.requests.get", return_value=mock_response
+    ) as mock_get:
         result = download_and_extract_zip(
             url="https://example.com",
             filename_in_zip="processed.cleveland.data",

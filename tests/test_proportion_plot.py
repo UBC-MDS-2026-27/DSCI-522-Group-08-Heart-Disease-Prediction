@@ -8,13 +8,14 @@ import pytest
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.proportion_plot import proportion_plot
 
-
 # small made-up data to test with
-data = pd.DataFrame({
-    "sex": [0, 1, 1, 0, 1],
-    "age": [45, 60, 52, 38, 70],
-    "target": [0, 1, 1, 0, 1],
-})
+data = pd.DataFrame(
+    {
+        "sex": [0, 1, 1, 0, 1],
+        "age": [45, 60, 52, 38, 70],
+        "target": [0, 1, 1, 0, 1],
+    }
+)
 
 
 # helper: get the settings of the bar layer and the count-label layer
