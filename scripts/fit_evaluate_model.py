@@ -6,8 +6,8 @@
 
 import os
 import pickle
-
 import click
+import numpy as np
 import pandas as pd
 from sklearn.compose import make_column_transformer
 from sklearn.dummy import DummyClassifier
@@ -125,6 +125,21 @@ def main(train_data, test_data, results_to, model_to, seed):
     best_model.fit(X_train, y_train)
     y_pred = best_model.predict(X_test)
 
+    # Table: logistic regression coefficients and odds ratios
+    feature_names = best_model[:-1].get_feature_names_out()
+    coefficients = best_model[-1].coef_[0]
+    coef_table = pd.DataFrame(
+        {
+            "feature": [name.split("__")[1] for name in feature_names],
+            "coefficient": coefficients,
+            "odds_ratio": np.exp(coefficients),
+        }
+    )
+    coef_table = coef_table.sort_values(
+        "coefficient", key=abs, ascending=False
+    ).round(3)
+    coef_table.to_csv(os.path.join(results_to, "coefficients.csv"), index=False)
+    
     cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
 
     cm_table = pd.DataFrame( cm, 
