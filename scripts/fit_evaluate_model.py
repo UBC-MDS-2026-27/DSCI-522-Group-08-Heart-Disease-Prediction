@@ -117,6 +117,9 @@ def main(train_data, test_data, results_to, model_to, seed):
     # Table 2: one row per score, one column per model and statistic
     cv_table = pd.concat(cv_results, axis=1)
     cv_table.columns = [f"{model} ({stat})" for model, stat in cv_table.columns]
+    cv_table = cv_table.loc[["test_accuracy", "test_recall"]].rename(
+        index={"test_accuracy": "Accuracy", "test_recall": "Recall"}
+    )
     cv_table.index.name = "score"
     cv_table.to_csv(os.path.join(results_to, "cv_scores.csv"))
 
