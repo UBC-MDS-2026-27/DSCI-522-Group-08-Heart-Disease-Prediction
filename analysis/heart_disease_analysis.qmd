@@ -184,7 +184,17 @@ pd.read_csv("../results/test_scores.csv", index_col="metric")
 
 We then trained logistic regression on the full training set and evaluated it using the test set (@tbl-test-scores). The model achieved an accuracy of `{python} test_accuracy`, meaning it correctly classified approximately nine out of ten patients. Its recall was `{python} test_recall`, meaning it correctly identified about eight out of ten patients who had heart disease.
 
+```{python}
+#| label: tbl-confusion-matrix
+#| tbl-cap: Confusion matrix of logistic regression on the test set.
+cm_table = pd.read_csv("../results/confusion_matrix.csv", index_col=0)
+cm_table
+```
+
 Although the model performed reasonably well overall, the recall score shows that some patients with heart disease were incorrectly classified as not having it. This is an important limitation, especially when considering the potential use of the model in a healthcare setting.
+
+As shown in @tbl-confusion-matrix, the model produced `{python} int(cm_table.iloc[1, 0])` false negatives (missed heart disease cases) and `{python} int(cm_table.iloc[0, 1])` false positive (incorrectly predicted heart disease).
+
 
 ## Discussion
  

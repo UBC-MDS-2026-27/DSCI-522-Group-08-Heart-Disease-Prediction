@@ -13,7 +13,7 @@ from sklearn.compose import make_column_transformer
 from sklearn.dummy import DummyClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, recall_score
+from sklearn.metrics import accuracy_score, confusion_matrix, recall_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from sklearn.svm import SVC
@@ -124,6 +124,18 @@ def main(train_data, test_data, results_to, model_to, seed):
     best_model = models["Logistic Regression"]
     best_model.fit(X_train, y_train)
     y_pred = best_model.predict(X_test)
+
+    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
+
+    cm_table = pd.DataFrame( cm, 
+    
+    index=["Actual No Disease", "Actual Disease"], 
+    
+    columns=["Predicted No Disease", "Predicted Disease"],
+    
+    )
+
+    cm_table.to_csv(os.path.join(results_to, "confusion_matrix.csv"))
 
     test_scores = pd.DataFrame(
         {
