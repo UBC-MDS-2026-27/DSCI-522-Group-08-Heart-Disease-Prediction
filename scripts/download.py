@@ -4,12 +4,13 @@ Downloads a zip archive from a URL, extracts one file from it, and writes
 that file, exactly as downloaded, to the requested path.
 """
 
-import io
-import zipfile
-from pathlib import Path
+import os
+import sys
 
 import click
-import requests
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.download_data import download_and_extract_zip
 
 
 @click.command()
@@ -30,18 +31,13 @@ import requests
 )
 def main(url, filename_in_zip, write_to):
     """Download URL, extract FILENAME_IN_ZIP, and save it unchanged to WRITE_TO."""
-    response = requests.get(url)
-    response.raise_for_status()
-
-    out_path = Path(write_to)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with zipfile.ZipFile(io.BytesIO(response.content)) as z:
-        out_path.write_bytes(z.read(filename_in_zip))
-
+    out_path = download_and_extract_zip(
+        url=url,
+        filename_in_zip=filename_in_zip,
+        write_to=write_to,
+    )
     print(f"Saved raw data to {out_path}")
 
 
 if __name__ == "__main__":
     main()
-

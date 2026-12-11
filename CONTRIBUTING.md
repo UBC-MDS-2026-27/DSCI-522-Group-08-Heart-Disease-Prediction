@@ -15,6 +15,10 @@ When reporting a problem, please:
 - Describe how we can reproduce it, if possible.
 - Include any error messages or screenshots that might help.
 
+## Getting Help
+
+If you have a question about the project or need help running the analysis, please start a thread in the [Discussions](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-08-Heart-Disease-Prediction/discussions) tab. For bugs or problems with the code, please open an issue instead (see "Reporting Bugs" above). A team member will reply as soon as possible.
+
 ## Setting up the project
 
 We develop in the same Docker container that users run the analysis in, so everyone uses the same software and package versions. First follow the [Usage section of the README](README.md#usage) (install Docker, clone the repository, make an ssh key, and download the image). Run all the commands below from the root of this repository.
