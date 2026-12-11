@@ -14,7 +14,7 @@ results/tables/class_proportions.csv results/figures/eda_proportions_part1.png r
 	uv run python scripts/eda.py --training-data data/processed/train.csv --table-to results/tables --figure-to results/figures
 
 # Fit and evaluate models and save the results
-results/cv_scores.csv results/test_scores.csv results/logreg_model.pickle results/confusion_matrix.csv results/coefficients.csv &: data/processed/train.csv data/processed/test.csv scripts/fit_evaluate_model.py
+results/cv_scores.csv results/test_scores.csv results/logreg_model.pickle results/confusion_matrix.csv results/coefficients.csv &: data/processed/train.csv data/processed/test.csv scripts/fit_evaluate_model.py src/create_confusion_matrix.py src/summarize_cv_scores.py
 	uv run python scripts/fit_evaluate_model.py --train-data data/processed/train.csv --test-data data/processed/test.csv --results-to results --model-to results/logreg_model.pickle --seed 123
 
 # Render the final analysis report
