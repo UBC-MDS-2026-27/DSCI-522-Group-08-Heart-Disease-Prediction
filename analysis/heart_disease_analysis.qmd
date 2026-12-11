@@ -178,8 +178,14 @@ The dummy classifier had an average validation accuracy of `{python} dummy_cv_ac
 
 ```{python}
 #| label: tbl-cv-scores
-#| tbl-cap: Mean cross-validation accuracy and recall scores for the three classification models, including their standard deviations. Rows labelled "test" refer to the validation folds in cross-validation, not the held-out test set.
-pd.read_csv("../results/cv_scores.csv", index_col="score")
+#| tbl-cap: Mean cross-validation scores and standard deviations for the three classification models. Validation scores come from the held-out fold in each round of cross-validation, not from the test set.
+cv_scores.loc[["test_accuracy", "test_recall", "train_accuracy"]].rename(
+    index={
+        "test_accuracy": "Validation accuracy",
+        "test_recall": "Validation recall",
+        "train_accuracy": "Training accuracy",
+    }
+)
 ```
 
 
