@@ -13,7 +13,7 @@ from sklearn.compose import make_column_transformer
 from sklearn.dummy import DummyClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, confusion_matrix, recall_score
+from sklearn.metrics import accuracy_score, recall_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from sklearn.svm import SVC
@@ -22,7 +22,7 @@ import sys
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.summarize_cv_scores import summarize_cv_scores
-
+from src.create_confusion_matrix import create_confusion_matrix
 
 @click.command()
 @click.option(
@@ -140,15 +140,7 @@ def main(train_data, test_data, results_to, model_to, seed):
     ).round(3)
     coef_table.to_csv(os.path.join(results_to, "coefficients.csv"), index=False)
     
-    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
-
-    cm_table = pd.DataFrame( cm, 
-    
-    index=["Actual No Disease", "Actual Disease"], 
-    
-    columns=["Predicted No Disease", "Predicted Disease"],
-    
-    )
+    cm_table = create_confusion_matrix(y_test, y_pred)
 
     cm_table.to_csv(os.path.join(results_to, "confusion_matrix.csv"))
 
