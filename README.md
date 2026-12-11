@@ -158,15 +158,18 @@ To reproduce the analysis from scratch, run `make all` again.
 To run the project's unit tests inside Docker, run the following command from the repository root:
 
 ```bash
-docker compose run --rm analysis-env uv run pytest
+docker compose run --rm analysis-env uv run python -m pytest
 ```
 
 To run the tests locally after setting up the Python environment, run:
 
 ```bash
-uv run pytest
+uv run python -m pytest
 ```
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the changes we made in response to feedback from the TAs and peer reviewers.
 
 ## Dependencies
 
@@ -182,7 +185,7 @@ The following dependencies are included in the Docker image and only need to be 
 
 ## AI use statement
 
-We used Anthropic Claude(Opus 5.5) and OpenAI ChatGPT(GPT-6) to assist with various aspects of this project. These tools supported debugging Python code, troubleshooting dependency and environment configuration errors, improving data wrangling and visualization code, resolving Git and GitHub issues, and diagnosing Quarto rendering problems. We also used AI to help interpret error messages, check the reproducibility of our analysis, and revise portions of the report and README for clarity.
+We used Anthropic Claude (Opus 5.5) and OpenAI ChatGPT (GPT-6) to assist with various aspects of this project. These tools supported debugging Python code, troubleshooting dependency and environment configuration errors, improving data wrangling and visualization code, resolving Git and GitHub issues, and diagnosing Quarto rendering problems. We also used AI to help interpret error messages, check the reproducibility of our analysis, and revise portions of the report and README for clarity.
 
 All AI-generated code, explanations, and writing suggestions were reviewed and edited by the authors. Code changes were tested where applicable, and analytical results were checked against the outputs of our implementation. The authors take full responsibility for the accuracy and content of this repository.
 
